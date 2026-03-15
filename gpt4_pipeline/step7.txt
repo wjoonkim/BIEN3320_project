@@ -1,0 +1,107 @@
+In step 7, we'll perform three statistical analyses: (1) differential expression analysis, (2) network topology analysis, and (3) enrichment analysis. We'll also create visualizations such as a heatmap and volcano plot for the results.
+
+1. Differential expression analysis:
+
+```R
+# Perform a t-test to identify differentially expressed proteins
+expression_data_clean <- expression_data_clean %>%
+  mutate(Difference = AD_Expression - Control_Expression,
+         p_value = t.test(Control_Expression, AD_Expression)$p.value)
+
+# Adjust p-values for multiple testing using the Benjamini-Hochberg method
+expression_data_clean <- expression_data_clean %>%
+  mutate(adj_p_value = p.adjust(p_value, method = "BH"))
+
+# Inspect the first few rows of the differential expression results
+head(expression_data_clean)
+
+# Save the differential expression results to a CSV file
+write_csv(expression_data_clean, "differential_expression_results.csv")
+```
+
+2. Network topology analysis:
+
+```R
+# Calculate network centrality measures
+node_degree <- degree(ppi_network)
+node_betweenness <- betweenness(ppi_network)
+node_closeness <- closeness(ppi_network)
+
+# Assign network centrality measures to the nodes in the PPI network
+V(ppi_network)$Degree <- node_degree
+V(ppi_network)$Betweenness <- node_betweenness
+V(ppi_network)$Closeness <- node_closeness
+
+# Inspect the first few nodes with their network centrality measures
+head(data.frame(Protein_ID = V(ppi_network)$name, 
+                Degree = V(ppi_network)$Degree, 
+                Betweenness = V(ppi_network)$Betweenness, 
+                Closeness = V(ppi_network)$Closeness))
+```
+
+3. Enrichment analysis (using the `clusterProfiler` package):
+
+```R
+# Install and load the required library
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("clusterProfiler")
+library(clusterProfiler)
+
+# Perform GO enrichment analysis on differentially expressed proteins
+de_proteins <- expression_data_clean %>%
+  filter(adj_p_value < 0.05) %>%
+  pull(Protein_ID)
+
+ego <- enrichGO(gene = de_proteins, 
+                OrgDb = org.Hs.eg.db, 
+                ont = "BP", 
+                pvalueCutoff = 0.05, 
+                qvalueCutoff = 0.2)
+
+# Inspect the enrichment results
+head(ego)
+
+# Save the enrichment results to a CSV file
+write.csv(ego, "enrichment_results.csv")
+```
+
+Visualizations:
+
+Heatmap:
+
+```R
+library(pheatmap)
+
+# Prepare expression data for heatmap
+heatmap_data <- expression_data_clean %>%
+  select(Protein_ID, Control_Expression, AD_Expression) %>%
+  spread(Protein_ID, Control_Expression) %>%
+  as.matrix()
+
+# Create a heatmap
+pheatmap(heatmap_data, 
+         cluster_rows = TRUE, 
+         cluster_cols = TRUE, 
+         scale = "row", 
+         show_rownames = FALSE, 
+         show_colnames = FALSE)
+```
+
+Volcano plot:
+
+```R
+# Create a volcano plot
+ggplot(expression_data_clean, 
+       aes(x = Difference, 
+           y = -log10(p_value), 
+           color = (adj_p_value < 0.05))) +
+  geom_point(alpha = 0.8) +
+  scale_color_manual(values = c("grey", "red")) +
+  labs(x = "Expression Difference (AD - Control)", 
+       y = "-log10(p-value)", 
+       title = "Volcano Plot") +
+  theme_minimal()
+```
+
+These codes perform the three statistical analyses and create visualizations for the results. The heatmap and volcano plot help to visualize the differential expression results, while the network topology analysis can be used to identify important proteins in the network. The enrichment analysis provides biological context to the differentially expressed proteins.

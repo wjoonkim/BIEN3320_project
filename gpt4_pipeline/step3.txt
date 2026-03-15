@@ -1,0 +1,1 @@
+In step 3, we'll select a reliable PPI database. For this project, we'll use the STRING database. The STRINGdb package in R provides an easy way to access and query the STRING database for protein-protein interaction data. We already installed the `STRINGdb` package in step 2, so we can proceed to step 4 to retrieve the PPI data.

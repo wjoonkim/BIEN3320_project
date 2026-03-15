@@ -1,0 +1,27 @@
+In step 5, we'll construct the PPI network using the `igraph` library and visualize it using `ggplot2`. We'll use the PPI data obtained in step 4 to create the network.
+
+```R
+# Load the PPI data
+ppi_data <- read_csv("ppi_data.csv")
+
+# Create the PPI network using igraph
+ppi_network <- graph_from_data_frame(ppi_data, directed = FALSE)
+
+# Visualize the PPI network using ggplot2
+plot_network <- function(network) {
+  network_coords <- layout_with_fr(network)
+  network_edges <- as.data.frame(get.edgelist(network))
+  network_nodes <- data.frame(id = V(network)$name, x = network_coords[, 1], y = network_coords[, 2])
+
+  ggplot() +
+    geom_edge_link(data = network_edges, aes(x = x, y = y, xend = xend, yend = yend), alpha = 0.5) +
+    geom_node_point(data = network_nodes, aes(x = x, y = y), size = 5, color = "blue", alpha = 0.8) +
+    theme_void() +
+    theme(plot.background = element_rect(fill = "white", color = "white"))
+}
+
+# Plot the PPI network
+plot_network(ppi_network)
+```
+
+This code reads the PPI data, creates an undirected graph using `igraph`, and visualizes the network with `ggplot2`. The `plot_network` function generates a force-directed layout and plots the nodes and edges of the network.

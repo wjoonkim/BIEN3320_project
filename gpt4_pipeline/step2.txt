@@ -1,0 +1,24 @@
+In step 2, we'll set up the R environment and install necessary libraries for data analysis and network construction. Here's how you can do that:
+
+```R
+# Install required libraries if not already installed
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("STRINGdb")
+BiocManager::install("igraph")
+install.packages("ggplot2")
+
+# Load the libraries
+library(STRINGdb)
+library(igraph)
+library(ggplot2)
+```
+
+This code installs and loads the required libraries for our project:
+
+- `STRINGdb`: A package to query the STRING database and retrieve protein-protein interaction data.
+- `igraph`: A library for network analysis and graph manipulation.
+- `ggplot2`: A popular library for data visualization.
+
+These libraries will be used in subsequent steps to analyze the protein expression data and construct the protein-protein interaction network.

@@ -1,0 +1,74 @@
+---
+title: "PDF Export LaTeX Table"
+author: "Won Joon"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+```{r gt table EC AD I-II, echo = FALSE}
+# Check if required packages are installed; if not, install them
+if (!requireNamespace("gt", quietly = TRUE)) {
+  install.packages("gt")
+}
+if (!requireNamespace("dplyr", quietly = TRUE)) {
+  install.packages("dplyr")
+}
+if (!requireNamespace("rmarkdown", quietly = TRUE)) {
+  install.packages("rmarkdown")
+}
+if (!requireNamespace("tinytex", quietly = TRUE)) {
+  install.packages("tinytex")
+  tinytex::install_tinytex()
+}
+
+# Load the required libraries
+library(gt)
+library(dplyr)
+library(rmarkdown)
+
+# Read the data
+protein_data <- read.csv("EC_Quantified_Protein.csv", header = TRUE)
+
+# ----- AD I-II vs Control ----- #
+# Filter the protein_data data frame based on p-value and fold change cutoffs
+significant_proteins_AD_I_II <- protein_data[(protein_data$p_AD_I_II_Control < 0.05) &
+                                               (abs(protein_data$Log2_FC_AD_I_II_Control) > 1),]
+
+# Extract the gene names of the significant proteins
+significant_gene_AD_I_II <- significant_proteins_AD_I_II$Gene
+
+# Filter the significant_proteins data frame to keep only desired columns
+select_sig_prot_AD_I_II <- significant_proteins_AD_I_II %>%
+  select(Gene, Uniprot, Protein_name, Log2_FC_AD_I_II_Control, p_AD_I_II_Control)
+
+# Create the publication-ready table
+table_sig_prot_AD_I_II <- gt(data = select_sig_prot_AD_I_II)
+
+# Customize the publication-ready table
+table_sig_prot_AD_I_II <- table_sig_prot_AD_I_II %>%
+  cols_label(
+    Gene = "Gene",
+    Uniprot = "Uniprot",
+    Protein_name = "Protein Name",
+    Log2_FC_AD_I_II_Control = "$\\log_{2}$ Fold Change (AD I-II vs Control)",
+    p_AD_I_II_Control = "$\\textit{p}$-value (AD I-II vs Control)"
+  ) %>%
+  fmt_number(
+    columns = c("Log2_FC_AD_I_II_Control", "p_AD_I_II_Control"),
+    decimals = 3
+  ) %>%
+  tab_header(
+    title = "Significant Proteins (Entorhinal Cortex)",
+    subtitle = "Proteins with $\\textit{p}$ < 0.05 and |$\\log_{2}$ Fold Change| > 1"
+  ) %>%
+  tab_footnote(
+    footnote = "Source: Ferrer, I. et al., 2021",
+    locations = cells_title(groups = "title")
+  )
+
+table_sig_prot_AD_I_II
+```

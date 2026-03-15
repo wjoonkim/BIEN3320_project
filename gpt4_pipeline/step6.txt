@@ -1,0 +1,25 @@
+In step 6, we'll integrate the expression data (control and AD) into the PPI network by assigning node attributes for each protein's expression levels in both conditions.
+
+```R
+# Load the cleaned expression data
+expression_data_clean <- read_csv("expression_data_clean.csv")
+
+# Create a named vector for control expression values
+control_expression <- expression_data_clean$Control_Expression
+names(control_expression) <- expression_data_clean$Protein_ID
+
+# Create a named vector for AD expression values
+ad_expression <- expression_data_clean$AD_Expression
+names(ad_expression) <- expression_data_clean$Protein_ID
+
+# Assign expression values to the nodes in the PPI network
+V(ppi_network)$Control_Expression <- control_expression[V(ppi_network)$name]
+V(ppi_network)$AD_Expression <- ad_expression[V(ppi_network)$name]
+
+# Inspect the first few nodes with their attributes
+head(data.frame(Protein_ID = V(ppi_network)$name, 
+                Control_Expression = V(ppi_network)$Control_Expression, 
+                AD_Expression = V(ppi_network)$AD_Expression))
+```
+
+This code creates named vectors for control and AD expression values using the cleaned expression data, and then assigns these values as node attributes in the PPI network. The resulting network now contains expression information for each protein in both conditions.
